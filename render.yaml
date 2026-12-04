@@ -2,7 +2,7 @@ services:
   - type: web
     name: rodic-doc-assistant-api
     runtime: docker
-    dockerfilePath: ./Dockerfile.render
+    dockerfilePath: ./Dockerfile
     plan: free
     healthCheckPath: /api/health
     envVars:
