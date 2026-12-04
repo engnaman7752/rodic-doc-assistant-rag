@@ -32,15 +32,15 @@ On first boot, `backend-springboot` automatically registers the **25 sample road
    pip install -r requirements.txt
    uvicorn app.api.main:app --reload --port 8000
    ```
-3. **IntelliJ IDEA — Java 21 Spring Boot (`:8080`)**:
-   - Open `d:\Rodic\backend-springboot` as a Maven project in IntelliJ IDEA (uses JDK 21 + IntelliJ's built-in Maven) and run `RodicRagApplication`.
+3. **IntelliJ IDEA — Java 21 Spring Boot (`:8085`)**:
+   - Open `d:\Rodic\backend-springboot` as a Maven project in IntelliJ IDEA (uses JDK 21 + IntelliJ's built-in Maven) and run `RodicRagApplication` (runs on port `8085` locally so it won't conflict with port `8080`).
 4. **Terminal 2 (VS Code) — React Frontend (`:5173`)**:
    ```powershell
    cd d:\Rodic\frontend
    npm install
    npm run dev
    ```
-   Open **http://localhost:5173**.
+   Open **http://localhost:5173** (proxies `/api/*` to Spring Boot on `:8085`).
 
 ---
 

@@ -16,6 +16,11 @@ services:
     volumes:
       - rodic_shared_data:/app/data
       - ./data/sample_pdfs:/app/data/sample_pdfs:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
     restart: unless-stopped
 
   backend-springboot:
@@ -39,7 +44,8 @@ services:
       - rodic_shared_data:/app/data
       - ./data/sample_pdfs:/app/data/sample_pdfs:ro
     depends_on:
-      - rag-python
+      rag-python:
+        condition: service_healthy
     restart: unless-stopped
 
   frontend:
