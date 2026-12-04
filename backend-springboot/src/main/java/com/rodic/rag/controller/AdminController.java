@@ -25,7 +25,9 @@ public class AdminController {
     private final JdbcTemplate jdbc;
     private final AppProperties props;
     private final ObjectMapper mapper = new ObjectMapper();
-    private final HttpClient httpClient = HttpClient.newHttpClient();
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .build();
 
     public AdminController(JdbcTemplate jdbc, AppProperties props) {
         this.jdbc = jdbc;

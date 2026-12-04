@@ -22,7 +22,9 @@ public class SampleDataSeeder implements CommandLineRunner {
     private final DocumentService docService;
     private final AppProperties props;
     private final ObjectMapper mapper = new ObjectMapper();
-    private final HttpClient httpClient = HttpClient.newHttpClient();
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .build();
 
     public SampleDataSeeder(JdbcTemplate jdbc, DocumentService docService, AppProperties props) {
         this.jdbc = jdbc;
@@ -33,8 +35,12 @@ public class SampleDataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (!props.isAutoSeed()) return;
-        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM documents", Integer.class);
-        if (count != null && count > 0) return;
+        Integer readyCount = jdbc.queryForObject("SELECT COUNT(*) FROM documents WHERE status = 'ready'", Integer.class);
+        if (readyCount != null && readyCount > 0) return;
+
+        // Clean any failed prior seed attempts before starting fresh
+        jdbc.update("DELETE FROM document_versions");
+        jdbc.update("DELETE FROM documents");
 
         // Run sample PDF seeding in background so Spring Boot HTTP port opens immediately
         new Thread(this::seedAllSamples, "sample-seeder").start();
