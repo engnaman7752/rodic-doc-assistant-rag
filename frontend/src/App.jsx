@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MessageSquare, FolderKanban, ShieldCheck, Calendar } from 'lucide-react';
+import { MessageSquare, FolderKanban, ShieldCheck, Calendar, HelpCircle } from 'lucide-react';
 import ChatPanel from './components/ChatPanel.jsx';
 import AdminPanel from './components/AdminPanel.jsx';
 import PdfViewerModal from './components/PdfViewerModal.jsx';
@@ -24,9 +24,6 @@ export default function App() {
       setToken(data.token);
       setCurrentUser(data.user);
       setActiveCitation(null);
-      if (activeTab === 'admin' && data.user.role === 'engineer') {
-        // Engineers can still inspect their permitted documents in Library view
-      }
     }
   };
 
@@ -46,8 +43,11 @@ export default function App() {
 
   if (loading || !currentUser) {
     return (
-      <div style={{ display: 'grid', placeItems: 'center', height: '100vh', color: '#334155' }}>
-        Loading Rodic NH-44 Project Document Assistant...
+      <div className="loading-screen">
+        <div className="loading-card">
+          <div className="brand-badge" style={{ display: 'inline-block', marginBottom: 10 }}>RODIC RAG</div>
+          <div>Connecting to Spring Boot & LangGraph RAG...</div>
+        </div>
       </div>
     );
   }
@@ -56,36 +56,38 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-badge">RODIC RAG</span>
+          <div className="brand-logo">NH-44</div>
           <div>
-            <div className="brand-title">NH-44 Project Document Assistant</div>
-            <div className="brand-sub">Page-Cited · Amendment-Aware · Package-Secured</div>
+            <div className="brand-title">Project Document Assistant</div>
+            <div className="brand-sub">LangGraph RAG · Spring Boot · Page-Cited PDF Viewer</div>
           </div>
         </div>
 
         <div className="topbar-controls">
-          <div className="control-group" title="Variant C: Filter documents & circulars in force on this date">
-            <Calendar size={14} color="#94a3b8" />
-            <label htmlFor="as-on-date">As On:</label>
+          <div
+            className="control-group"
+            title="Variant C (Optional): Leave blank for latest rules, or pick a past date to see only rules & circulars in force on that date."
+          >
+            <Calendar size={14} color="#93c5fd" />
+            <label htmlFor="as-on-date">Rule Date (Optional):</label>
             <input
               id="as-on-date"
               type="date"
               value={asOnDate}
               onChange={(e) => setAsOnDate(e.target.value)}
             />
-            {asOnDate && (
-              <button
-                onClick={() => setAsOnDate('')}
-                style={{ background: 'transparent', border: 'none', color: '#93c5fd', cursor: 'pointer', fontSize: 11 }}
-              >
-                Clear
+            {asOnDate ? (
+              <button className="clear-date-btn" onClick={() => setAsOnDate('')}>
+                Reset
               </button>
+            ) : (
+              <HelpCircle size={13} color="#64748b" />
             )}
           </div>
 
-          <div className="control-group" title="Switch active user role & package access">
+          <div className="control-group" title="Switch user role & package access">
             <ShieldCheck size={14} color="#34d399" />
-            <label htmlFor="user-switcher">User:</label>
+            <label htmlFor="user-switcher">Role:</label>
             <select
               id="user-switcher"
               value={currentUser.username}
@@ -97,7 +99,9 @@ export default function App() {
                 </option>
               ))}
             </select>
-            <span className="pkg-pill">{currentUser.packages.join(', ')}</span>
+            <span className={`pkg-pill ${currentUser.role === 'admin' ? 'pkg-admin' : ''}`}>
+              {currentUser.role === 'admin' ? 'ADMIN · ALL' : currentUser.packages.join(', ')}
+            </span>
           </div>
 
           <div className="nav-tabs">
@@ -105,13 +109,13 @@ export default function App() {
               className={`nav-tab ${activeTab === 'chat' ? 'active' : ''}`}
               onClick={() => setActiveTab('chat')}
             >
-              <MessageSquare size={14} /> Assistant
+              <MessageSquare size={14} /> AI Assistant
             </button>
             <button
               className={`nav-tab ${activeTab === 'admin' ? 'active' : ''}`}
               onClick={() => setActiveTab('admin')}
             >
-              <FolderKanban size={14} /> {currentUser.role === 'engineer' ? 'My Documents' : 'Admin & Metrics'}
+              <FolderKanban size={14} /> Documents & Admin
             </button>
           </div>
         </div>
@@ -129,6 +133,7 @@ export default function App() {
           <AdminPanel
             user={currentUser}
             token={token}
+            onSwitchToAdmin={() => loginAs('admin')}
             onOpenPdf={(cit) => setActiveCitation(cit)}
           />
         )}

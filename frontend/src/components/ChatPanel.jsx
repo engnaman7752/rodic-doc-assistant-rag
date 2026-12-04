@@ -1,16 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Send, ThumbsUp, ThumbsDown, FileText, RotateCcw, AlertTriangle, CheckCircle2, Sparkles } from 'lucide-react';
+import { Send, ThumbsUp, ThumbsDown, FileText, RotateCcw, AlertTriangle, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react';
 
 const SAMPLE_PROMPTS = [
-  { label: 'RFI Notice (Amended)', text: 'What is the RFI advance notice period for DBM and BC layers?' },
-  { label: 'Clause 13.3 (Exact)', text: 'What does clause 13.3 say?' },
-  { label: 'Table QA (WMM)', text: 'What is the test frequency and acceptance criteria for WMM in the Quality Manual table?' },
-  { label: 'Follow-up (DBM)', text: 'and for DBM?' },
-  { label: 'Scanned OCR (NABL)', text: 'What is the calibration validity and error tolerance of Nuclear Density Gauge NDG-4491?' },
-  { label: 'PKG-1 Restricted', text: 'What is the reimbursement ceiling for 11kV line shifting at Ch 08+450 in PKG-1?' },
-  { label: 'Equal-Rank Conflict', text: 'What is the maximum haul distance for hot-mix DBM from the plant?' },
-  { label: 'Hindi Query', text: 'सबग्रेड के लिए न्यूनतम सीबीआर और कॉम्पैक्शन नियम क्या है?' },
-  { label: 'No Answer Test', text: 'What is the toll rate for multi-axle trucks at Ch 19+800?' }
+  { tag: 'Amendment', label: 'RFI Notice (DBM & BC)', text: 'What is the RFI advance notice period for DBM and BC layers?' },
+  { tag: 'Variant A', label: 'Exact Clause 13.3', text: 'What does clause 13.3 say?' },
+  { tag: 'Variant B', label: 'Quality Table (WMM)', text: 'What is the test frequency and acceptance criteria for WMM in Table 1.1?' },
+  { tag: 'Follow-up', label: 'Follow-up: DBM', text: 'and for DBM?' },
+  { tag: 'OCR Scan', label: 'Scanned Lab Cert (NDG)', text: 'What is the calibration validity and error tolerance of Nuclear Density Gauge NDG-4491?' },
+  { tag: 'ACL Check', label: 'PKG-2 Restricted MoM', text: 'What is the ROB girder launch illumination requirement at Ch 27+800?' },
+  { tag: 'Variant D', label: 'Hot-Mix Haul Conflict', text: 'What is the maximum haul distance for hot-mix DBM from the plant?' },
+  { tag: 'Hindi', label: 'Hindi Subgrade Query', text: 'सबग्रेड के लिए न्यूनतम सीबीआर और कॉम्पैक्शन नियम क्या है?' },
+  { tag: 'No-Guess', label: 'Unanswerable Check', text: 'What is the toll fee in rupees for multi-axle commercial trucks?' }
 ];
 
 function renderFormattedContent(text, citations, onOpenCitation) {
@@ -19,7 +19,6 @@ function renderFormattedContent(text, citations, onOpenCitation) {
   let i = 0;
 
   const renderInline = (str, keyPrefix) => {
-    // Split on [Doc Title, p. N] citations and **bold**
     const parts = [];
     const citeRegex = /\[([^,\]]+),\s*p\.\s*(\d+)\]/gi;
     let lastIdx = 0;
@@ -60,7 +59,6 @@ function renderFormattedContent(text, citations, onOpenCitation) {
         return <span key={`${keyPrefix}-t-${idx}`} style={{ fontWeight: 600 }}>{part.raw}</span>;
       }
 
-      // Handle **bold** inside plain text
       const boldSegments = part.value.split(/(\*\*[^*]+\*\*)/g);
       return boldSegments.map((seg, bIdx) => {
         if (seg.startsWith('**') && seg.endsWith('**')) {
@@ -74,7 +72,6 @@ function renderFormattedContent(text, citations, onOpenCitation) {
   while (i < lines.length) {
     const line = lines[i];
 
-    // Markdown table
     if (line.trim().startsWith('|') && i + 1 < lines.length && lines[i + 1].includes('---')) {
       const tableLines = [];
       while (i < lines.length && lines[i].trim().startsWith('|')) {
@@ -82,22 +79,14 @@ function renderFormattedContent(text, citations, onOpenCitation) {
         i += 1;
       }
       const parseRow = (rowStr) =>
-        rowStr
-          .trim()
-          .replace(/^\||\|$/g, '')
-          .split('|')
-          .map((c) => c.trim());
+        rowStr.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
 
       const headers = parseRow(tableLines[0]);
       const dataRows = tableLines.slice(2).map(parseRow);
       elements.push(
         <table key={`tbl-${i}`}>
           <thead>
-            <tr>
-              {headers.map((h, hIdx) => (
-                <th key={hIdx}>{h}</th>
-              ))}
-            </tr>
+            <tr>{headers.map((h, hIdx) => <th key={hIdx}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {dataRows.map((row, rIdx) => (
@@ -121,9 +110,7 @@ function renderFormattedContent(text, citations, onOpenCitation) {
       }
       elements.push(
         <blockquote key={`bq-${i}`}>
-          {quoteLines.map((ql, qIdx) => (
-            <div key={qIdx}>{renderInline(ql, `q-${i}-${qIdx}`)}</div>
-          ))}
+          {quoteLines.map((ql, qIdx) => <div key={qIdx}>{renderInline(ql, `q-${i}-${qIdx}`)}</div>)}
         </blockquote>
       );
       continue;
@@ -156,10 +143,9 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
-  const [feedbackDraft, setFeedbackDraft] = useState({}); // { [msgId]: { rating, comment, saved } }
+  const [feedbackDraft, setFeedbackDraft] = useState({});
   const scrollRef = useRef(null);
 
-  // Reset conversation when user switches role/package so zero cross-user context leaks
   useEffect(() => {
     setSessionId(null);
     setMessages([]);
@@ -199,9 +185,7 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
         })
       });
 
-      if (!res.ok || !res.body) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -222,9 +206,7 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
             const payload = JSON.parse(line.slice(6));
             if (currentEvent === 'delta') {
               setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === tempAssistantId ? { ...m, content: m.content + payload.text } : m
-                )
+                prev.map((m) => (m.id === tempAssistantId ? { ...m, content: m.content + payload.text } : m))
               );
             } else if (currentEvent === 'done') {
               setSessionId(payload.sessionId);
@@ -251,9 +233,7 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
             } else if (currentEvent === 'error') {
               setMessages((prev) =>
                 prev.map((m) =>
-                  m.id === tempAssistantId
-                    ? { ...m, streaming: false, content: `Error: ${payload.error}` }
-                    : m
+                  m.id === tempAssistantId ? { ...m, streaming: false, content: `Error: ${payload.error}` } : m
                 )
               );
             }
@@ -263,9 +243,7 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
-          m.id === tempAssistantId
-            ? { ...m, streaming: false, content: `Request failed: ${err.message}` }
-            : m
+          m.id === tempAssistantId ? { ...m, streaming: false, content: `Request failed: ${err.message}` } : m
         )
       );
     } finally {
@@ -289,53 +267,68 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
           [msgId]: { rating, comment, saved: true, openComment: false }
         }));
       }
-    } catch {
-      // ignore
-    }
+    } catch {}
   };
 
   return (
     <div className="chat-container">
-      <div className="chat-prompts-bar">
-        <span style={{ fontSize: 12, color: '#64748b', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
-          <Sparkles size={13} /> Try:
-        </span>
-        {SAMPLE_PROMPTS.map((sp, idx) => (
-          <button key={idx} className="prompt-chip" onClick={() => sendQuestion(sp.text)} disabled={streaming}>
-            {sp.label}
+      {messages.length > 0 && (
+        <div className="chat-prompts-bar">
+          <span className="prompts-label">
+            <Sparkles size={13} /> Quick Prompts:
+          </span>
+          {SAMPLE_PROMPTS.map((sp, idx) => (
+            <button key={idx} className="prompt-chip" onClick={() => sendQuestion(sp.text)} disabled={streaming}>
+              {sp.label}
+            </button>
+          ))}
+          <button
+            className="prompt-chip"
+            style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}
+            onClick={() => {
+              setSessionId(null);
+              setMessages([]);
+            }}
+          >
+            <RotateCcw size={12} /> New Chat
           </button>
-        ))}
-        <button
-          className="prompt-chip"
-          style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4 }}
-          onClick={() => {
-            setSessionId(null);
-            setMessages([]);
-          }}
-        >
-          <RotateCcw size={12} /> New Chat
-        </button>
-      </div>
+        </div>
+      )}
 
       <div className="messages-scroll" ref={scrollRef}>
         {messages.length === 0 && (
-          <div className="card" style={{ maxWidth: 720, margin: '24px auto', textAlign: 'center', padding: 28 }}>
-            <h2 style={{ fontSize: 19, color: '#1e3a8a', marginBottom: 8 }}>
-              NH-44 Project Document Assistant
-            </h2>
-            <p style={{ color: '#475569', fontSize: 14, margin: '0 0 12px 0' }}>
-              Signed in as <strong>{user.displayName}</strong> · Accessible packages:{' '}
-              <strong>{user.packages.join(', ')}</strong>
-              {asOnDate ? (
-                <>
-                  {' '}
-                  · Rules in force as on <strong>{asOnDate}</strong>
-                </>
-              ) : null}
-            </p>
-            <p style={{ color: '#64748b', fontSize: 13, margin: 0 }}>
-              Every answer is grounded exclusively in your permitted project documents with clickable page-level PDF highlights, automatic circular amendment resolution, table lookup, OCR support, and Hindi/English Q&A.
-            </p>
+          <div className="welcome-wrap">
+            <div className="welcome-hero">
+              <div className="welcome-eyebrow">NH-44 Bypass 4-Laning Project · LangGraph Cited RAG</div>
+              <h1>Ask anything about your road project documents</h1>
+              <p>
+                Signed in as <strong>{user.displayName}</strong> · Permitted scope:{' '}
+                <span className="inline-badge">{user.packages.join(', ')}</span>
+                {asOnDate && (
+                  <>
+                    {' '}· Historical rule date: <span className="inline-badge">{asOnDate}</span>
+                  </>
+                )}
+              </p>
+            </div>
+
+            <div className="scenario-grid">
+              {SAMPLE_PROMPTS.map((sp, idx) => (
+                <button
+                  key={idx}
+                  className="scenario-card"
+                  onClick={() => sendQuestion(sp.text)}
+                  disabled={streaming}
+                >
+                  <div className="scenario-top">
+                    <span className="scenario-tag">{sp.tag}</span>
+                    <ArrowRight size={14} color="#64748b" />
+                  </div>
+                  <div className="scenario-title">{sp.label}</div>
+                  <div className="scenario-text">{sp.text}</div>
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -346,7 +339,7 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
                 {msg.role === 'user' ? (
                   <div>{msg.content}</div>
                 ) : (
-                  renderFormattedContent(msg.content || (msg.streaming ? 'Searching project documents...' : ''), msg.citations, onOpenCitation)
+                  renderFormattedContent(msg.content || (msg.streaming ? 'Retrieving permitted project passages...' : ''), msg.citations, onOpenCitation)
                 )}
               </div>
 
@@ -361,21 +354,17 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
               {msg.role === 'assistant' && !msg.streaming && msg.conflicts?.length > 0 && (
                 <div className="banner-alert banner-warn">
                   <AlertTriangle size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-                  <strong>Equal-Rank Disagreement Detected:</strong> Both documents have equal rank and neither amends the other, so both are shown with their dates.
+                  <strong>Equal-Rank Disagreement Detected:</strong> Both documents share rank and neither amends the other, so both are shown with their dates.
                 </div>
               )}
 
               {msg.role === 'assistant' && !msg.streaming && msg.citations?.length > 0 && (
                 <div className="citations-strip">
                   <span style={{ fontSize: 11.5, fontWeight: 600, color: '#475569' }}>
-                    {msg.notFound ? 'Closest passages:' : 'Verified sources:'}
+                    {msg.notFound ? 'Closest passages:' : 'Click to inspect PDF:'}
                   </span>
                   {msg.citations.map((c, idx) => (
-                    <button
-                      key={`${c.chunkId}-${idx}`}
-                      className="cite-card-btn"
-                      onClick={() => onOpenCitation(c)}
-                    >
+                    <button key={`${c.chunkId}-${idx}`} className="cite-card-btn" onClick={() => onOpenCitation(c)}>
                       <FileText size={13} color="#1e3a8a" />
                       <span>
                         {c.documentTitle} · <strong>p. {c.pageNumber}</strong>
@@ -433,11 +422,11 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
                         [msg.id]: { ...p[msg.id], comment: e.target.value }
                       }))
                     }
-                    style={{ flex: 1, padding: '5px 9px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 12 }}
+                    style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 12 }}
                   />
                   <button
                     className="btn-primary"
-                    style={{ padding: '5px 10px', fontSize: 12 }}
+                    style={{ padding: '6px 12px', fontSize: 12 }}
                     onClick={() =>
                       submitFeedback(msg.id, feedbackDraft[msg.id].rating, feedbackDraft[msg.id].comment || '')
                     }

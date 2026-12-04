@@ -4,17 +4,16 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rodic.rag.config.AppProperties;
 import com.rodic.rag.model.UserAccount;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.PreparedStatement;
@@ -35,13 +34,15 @@ public class DocumentService {
     private final JdbcTemplate jdbc;
     private final AppProperties props;
     private final ObjectMapper mapper = new ObjectMapper();
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .version(HttpClient.Version.HTTP_1_1)
-            .build();
+    private final RestClient restClient;
 
     public DocumentService(JdbcTemplate jdbc, AppProperties props) {
         this.jdbc = jdbc;
         this.props = props;
+        SimpleClientHttpRequestFactory rf = new SimpleClientHttpRequestFactory();
+        rf.setConnectTimeout(10_000);
+        rf.setReadTimeout(120_000);
+        this.restClient = RestClient.builder().requestFactory(rf).build();
     }
 
     public List<String> normalizePackages(String rawScope) {
@@ -247,18 +248,14 @@ public class DocumentService {
             payload.put("versionNumber", ver.get("version_number"));
             payload.put("filePath", ver.get("file_path"));
 
-            HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create(props.getRagServiceUrl() + "/internal/ingest"))
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(payload)))
-                    .build();
+            String responseBody = restClient.post()
+                    .uri(props.getRagServiceUrl() + "/internal/ingest")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(mapper.writeValueAsString(payload))
+                    .retrieve()
+                    .body(String.class);
 
-            HttpResponse<String> res = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
-            if (res.statusCode() >= 400) {
-                throw new IllegalStateException("RAG ingest HTTP " + res.statusCode() + ": " + res.body());
-            }
-
-            Map<String, Object> body = mapper.readValue(res.body(), new TypeReference<>() {});
+            Map<String, Object> body = mapper.readValue(responseBody, new TypeReference<>() {});
             int pageCount = ((Number) body.getOrDefault("pageCount", 0)).intValue();
             int chunkCount = ((Number) body.getOrDefault("chunkCount", 0)).intValue();
             String ocrPagesJson = mapper.writeValueAsString(body.getOrDefault("ocrPages", List.of()));
@@ -294,22 +291,20 @@ public class DocumentService {
 
     public void deleteDocument(long docId) {
         try {
-            HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create(props.getRagServiceUrl() + "/internal/documents/" + docId))
-                    .DELETE()
-                    .build();
-            httpClient.send(req, HttpResponse.BodyHandlers.discarding());
+            restClient.delete()
+                    .uri(props.getRagServiceUrl() + "/internal/documents/" + docId)
+                    .retrieve()
+                    .toBodilessEntity();
         } catch (Exception ignored) {}
         jdbc.update("DELETE FROM documents WHERE id = ?", docId);
     }
 
     private void callRagPurge(long docId) {
         try {
-            HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create(props.getRagServiceUrl() + "/internal/purge/" + docId))
-                    .POST(HttpRequest.BodyPublishers.noBody())
-                    .build();
-            httpClient.send(req, HttpResponse.BodyHandlers.discarding());
+            restClient.post()
+                    .uri(props.getRagServiceUrl() + "/internal/purge/" + docId)
+                    .retrieve()
+                    .toBodilessEntity();
         } catch (Exception ignored) {}
     }
 

@@ -7,16 +7,14 @@ import com.rodic.rag.model.UserAccount;
 import com.rodic.rag.security.AuthFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestClient;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.*;
 
 @RestController
@@ -25,13 +23,15 @@ public class AdminController {
     private final JdbcTemplate jdbc;
     private final AppProperties props;
     private final ObjectMapper mapper = new ObjectMapper();
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .version(HttpClient.Version.HTTP_1_1)
-            .build();
+    private final RestClient restClient;
 
     public AdminController(JdbcTemplate jdbc, AppProperties props) {
         this.jdbc = jdbc;
         this.props = props;
+        SimpleClientHttpRequestFactory rf = new SimpleClientHttpRequestFactory();
+        rf.setConnectTimeout(10_000);
+        rf.setReadTimeout(120_000);
+        this.restClient = RestClient.builder().requestFactory(rf).build();
     }
 
     @GetMapping("/analytics")
@@ -68,14 +68,10 @@ public class AdminController {
         activeProviders.put("llm", "langgraph");
         activeProviders.put("embeddings", "auto");
         try {
-            HttpRequest healthReq = HttpRequest.newBuilder()
-                    .uri(URI.create(props.getRagServiceUrl() + "/health")).GET().build();
-            HttpResponse<String> res = httpClient.send(healthReq, HttpResponse.BodyHandlers.ofString());
-            if (res.statusCode() == 200) {
-                Map<String, Object> h = mapper.readValue(res.body(), new TypeReference<>() {});
-                activeProviders.put("llm", h.getOrDefault("llmProvider", "extractive"));
-                activeProviders.put("embeddings", h.getOrDefault("embeddingProvider", "local"));
-            }
+            String hBody = restClient.get().uri(props.getRagServiceUrl() + "/health").retrieve().body(String.class);
+            Map<String, Object> h = mapper.readValue(hBody, new TypeReference<>() {});
+            activeProviders.put("llm", h.getOrDefault("llmProvider", "extractive"));
+            activeProviders.put("embeddings", h.getOrDefault("embeddingProvider", "local"));
         } catch (Exception ignored) {}
 
         List<Map<String, Object>> evalRows = jdbc.queryForList("SELECT * FROM eval_runs ORDER BY id DESC LIMIT 1");
@@ -94,12 +90,8 @@ public class AdminController {
         if (!"admin".equals(user.role())) {
             return ResponseEntity.status(403).body(Map.of("error", "Admin role required"));
         }
-        HttpRequest evalReq = HttpRequest.newBuilder()
-                .uri(URI.create(props.getRagServiceUrl() + "/internal/eval/run"))
-                .POST(HttpRequest.BodyPublishers.noBody())
-                .build();
-        HttpResponse<String> res = httpClient.send(evalReq, HttpResponse.BodyHandlers.ofString());
-        Map<String, Object> report = mapper.readValue(res.body(), new TypeReference<>() {});
+        String resBody = restClient.post().uri(props.getRagServiceUrl() + "/internal/eval/run").retrieve().body(String.class);
+        Map<String, Object> report = mapper.readValue(resBody, new TypeReference<>() {});
 
         jdbc.update("INSERT INTO eval_runs (total_questions, top5_recall, citation_accuracy, details_json) VALUES (?, ?, ?, ?)",
                 report.get("totalQuestions"), report.get("top5Recall"), report.get("citationAccuracy"),

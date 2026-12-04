@@ -12,10 +12,9 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
@@ -26,9 +25,6 @@ public class ChatProxyService {
     private final JdbcTemplate jdbc;
     private final AppProperties props;
     private final ObjectMapper mapper = new ObjectMapper();
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .version(HttpClient.Version.HTTP_1_1)
-            .build();
 
     public ChatProxyService(JdbcTemplate jdbc, AppProperties props) {
         this.jdbc = jdbc;
@@ -37,6 +33,7 @@ public class ChatProxyService {
 
     public void streamChat(UserAccount user, String sessionIdInput, String query, String asOnDate, SseEmitter emitter) {
         new Thread(() -> {
+            HttpURLConnection conn = null;
             try {
                 String sessionId = (sessionIdInput == null || sessionIdInput.isBlank())
                         ? UUID.randomUUID().toString()
@@ -65,18 +62,27 @@ public class ChatProxyService {
                 payload.put("asOnDate", (asOnDate == null || asOnDate.isBlank()) ? null : asOnDate);
                 payload.put("history", history);
 
-                HttpRequest req = HttpRequest.newBuilder()
-                        .uri(URI.create(props.getRagServiceUrl() + "/internal/chat/stream"))
-                        .header("Content-Type", "application/json")
-                        .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(payload)))
-                        .build();
+                byte[] bodyBytes = mapper.writeValueAsBytes(payload);
+                conn = (HttpURLConnection) URI.create(props.getRagServiceUrl() + "/internal/chat/stream").toURL().openConnection();
+                conn.setRequestMethod("POST");
+                conn.setDoOutput(true);
+                conn.setConnectTimeout(10_000);
+                conn.setReadTimeout(120_000);
+                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                conn.setRequestProperty("Accept", "text/event-stream");
+                conn.setFixedLengthStreamingMode(bodyBytes.length);
 
-                HttpResponse<java.io.InputStream> res = httpClient.send(req, HttpResponse.BodyHandlers.ofInputStream());
-                if (res.statusCode() >= 400) {
-                    throw new IllegalStateException("RAG service returned HTTP " + res.statusCode());
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(bodyBytes);
+                    os.flush();
                 }
 
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(res.body(), StandardCharsets.UTF_8))) {
+                int status = conn.getResponseCode();
+                if (status >= 400) {
+                    throw new IllegalStateException("RAG service returned HTTP " + status);
+                }
+
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
                     String currentEvent = "message";
                     String line;
                     while ((line = reader.readLine()) != null) {
@@ -106,6 +112,8 @@ public class ChatProxyService {
                             .data(mapper.writeValueAsString(Map.of("error", e.getMessage()))));
                 } catch (Exception ignored) {}
                 emitter.complete();
+            } finally {
+                if (conn != null) conn.disconnect();
             }
         }).start();
     }
