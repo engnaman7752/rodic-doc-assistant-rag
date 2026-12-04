@@ -1,0 +1,57 @@
+services:
+  rag-python:
+    build:
+      context: .
+      dockerfile: rag-python/Dockerfile
+    container_name: rodic-rag-python
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - RAG_DB_PATH=/app/data/rag_index.db
+      - SAMPLE_PDF_DIR=/app/data/sample_pdfs
+      - UPLOAD_DIR=/app/data/uploads
+    volumes:
+      - rodic_shared_data:/app/data
+      - ./data/sample_pdfs:/app/data/sample_pdfs:ro
+    restart: unless-stopped
+
+  backend-springboot:
+    build:
+      context: .
+      dockerfile: backend-springboot/Dockerfile
+    container_name: rodic-backend-springboot
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - SERVER_PORT=8080
+      - APP_DB_PATH=/app/data/app.db
+      - UPLOAD_DIR=/app/data/uploads
+      - SAMPLE_PDF_DIR=/app/data/sample_pdfs
+      - RAG_SERVICE_URL=http://rag-python:8000
+      - AUTO_SEED=true
+    volumes:
+      - rodic_shared_data:/app/data
+      - ./data/sample_pdfs:/app/data/sample_pdfs:ro
+    depends_on:
+      - rag-python
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: rodic-frontend
+    ports:
+      - "3001:80"
+    depends_on:
+      - backend-springboot
+    restart: unless-stopped
+
+volumes:
+  rodic_shared_data:

@@ -1,0 +1,270 @@
+[
+  {
+    "filename": "01_Contract_Conditions_FIDIC_NH44.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\01_Contract_Conditions_FIDIC_NH44.pdf",
+    "pageCount": 31,
+    "title": "Contract Conditions - FIDIC NH44",
+    "doc_type": "contract_conditions",
+    "issue_date": "2025-01-10",
+    "effective_date": "2025-01-15",
+    "package_scope": "all"
+  },
+  {
+    "filename": "02_Technical_Specifications_MORTH_Roadworks.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\02_Technical_Specifications_MORTH_Roadworks.pdf",
+    "pageCount": 37,
+    "title": "Technical Specifications - MoRTH Roadworks",
+    "doc_type": "technical_specification",
+    "issue_date": "2025-01-12",
+    "effective_date": "2025-01-15",
+    "package_scope": "all"
+  },
+  {
+    "filename": "03_Quality_Control_Manual_Tables.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\03_Quality_Control_Manual_Tables.pdf",
+    "pageCount": 4,
+    "title": "Quality Control Manual (Tables)",
+    "doc_type": "quality_manual",
+    "issue_date": "2025-01-20",
+    "effective_date": "2025-02-01",
+    "package_scope": "all"
+  },
+  {
+    "filename": "04_HSE_and_Traffic_Management_Manual.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\04_HSE_and_Traffic_Management_Manual.pdf",
+    "pageCount": 14,
+    "title": "HSE & Work-Zone Traffic Management Manual",
+    "doc_type": "technical_specification",
+    "issue_date": "2025-01-25",
+    "effective_date": "2025-02-01",
+    "package_scope": "all"
+  },
+  {
+    "filename": "05_Environmental_EMP_Guidelines.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\05_Environmental_EMP_Guidelines.pdf",
+    "pageCount": 12,
+    "title": "Environmental Management Plan (EMP)",
+    "doc_type": "other",
+    "issue_date": "2025-01-28",
+    "effective_date": "2025-02-01",
+    "package_scope": "all"
+  },
+  {
+    "filename": "06_Bridge_and_Culvert_Design_Standards.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\06_Bridge_and_Culvert_Design_Standards.pdf",
+    "pageCount": 16,
+    "title": "Bridge & Culvert Structural Standards",
+    "doc_type": "technical_specification",
+    "issue_date": "2025-02-01",
+    "effective_date": "2025-02-05",
+    "package_scope": "all"
+  },
+  {
+    "filename": "07_Billing_and_IPC_Procedures_Manual.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\07_Billing_and_IPC_Procedures_Manual.pdf",
+    "pageCount": 12,
+    "title": "Billing, Measurement Book & IPC Manual",
+    "doc_type": "contract_conditions",
+    "issue_date": "2025-02-05",
+    "effective_date": "2025-02-10",
+    "package_scope": "all"
+  },
+  {
+    "filename": "08_Project_Execution_Plan_NH44.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\08_Project_Execution_Plan_NH44.pdf",
+    "pageCount": 12,
+    "title": "Project Execution Plan (Packages Overview)",
+    "doc_type": "other",
+    "issue_date": "2025-02-10",
+    "effective_date": "2025-02-15",
+    "package_scope": "all"
+  },
+  {
+    "filename": "09_Circular_01_Amend_RFI_Notice_702_3.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\09_Circular_01_Amend_RFI_Notice_702_3.pdf",
+    "pageCount": 1,
+    "title": "Circular-01: Amendment to RFI Notice Period (Clause 702.3)",
+    "doc_type": "circular",
+    "issue_date": "2025-03-01",
+    "effective_date": "2025-03-10",
+    "package_scope": "all",
+    "amends_doc_title": "Technical Specifications - MoRTH Roadworks",
+    "amends_clause": "702.3",
+    "amendment_summary": "Increases RFI advance notice for DBM and BC layers from 24 hours to 48 hours and mandates GPS-tagged photos."
+  },
+  {
+    "filename": "10_Circular_02_Amend_IPC_Payment_14_7.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\10_Circular_02_Amend_IPC_Payment_14_7.pdf",
+    "pageCount": 1,
+    "title": "Circular-02: Amendment to IPC Payment Timeline (Clause 14.7)",
+    "doc_type": "circular",
+    "issue_date": "2025-04-05",
+    "effective_date": "2025-04-15",
+    "package_scope": "all",
+    "amends_doc_title": "Contract Conditions - FIDIC NH44",
+    "amends_clause": "14.7",
+    "amendment_summary": "Reduces IPC certification SLA from 28 working days to 21 working days; changes escalation to Chief Project Manager."
+  },
+  {
+    "filename": "11_Circular_03_Amend_Subgrade_CBR_305_4.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\11_Circular_03_Amend_Subgrade_CBR_305_4.pdf",
+    "pageCount": 1,
+    "title": "Circular-03: Amendment to Subgrade CBR & Compaction (Clause 305.4)",
+    "doc_type": "circular",
+    "issue_date": "2025-05-01",
+    "effective_date": "2025-05-10",
+    "package_scope": "all",
+    "amends_doc_title": "Technical Specifications - MoRTH Roadworks",
+    "amends_clause": "305.4",
+    "amendment_summary": "Raises minimum soaked CBR for Subgrade from 8% to 10% and compaction from 97% to 98% MDD."
+  },
+  {
+    "filename": "12_Circular_04_Amend_Bitumen_Grade_801_4.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\12_Circular_04_Amend_Bitumen_Grade_801_4.pdf",
+    "pageCount": 1,
+    "title": "Circular-04: Amendment to Bitumen Grade (Clause 801.4)",
+    "doc_type": "circular",
+    "issue_date": "2025-06-01",
+    "effective_date": "2025-06-15",
+    "package_scope": "all",
+    "amends_doc_title": "Technical Specifications - MoRTH Roadworks",
+    "amends_clause": "801.4",
+    "amendment_summary": "Replaces VG-30 bitumen with VG-40 for DBM and BC layers on mainline stretches."
+  },
+  {
+    "filename": "13_Circular_05_Amend_Grievance_SLA_16_2.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\13_Circular_05_Amend_Grievance_SLA_16_2.pdf",
+    "pageCount": 1,
+    "title": "Circular-05: Amendment to Grievance Redressal SLA (Clause 16.2)",
+    "doc_type": "circular",
+    "issue_date": "2025-07-01",
+    "effective_date": "2025-07-10",
+    "package_scope": "all",
+    "amends_doc_title": "Contract Conditions - FIDIC NH44",
+    "amends_clause": "16.2",
+    "amendment_summary": "Reduces Grievance resolution SLA from 15 working days to 10 working days."
+  },
+  {
+    "filename": "14_Circular_06_Amend_Defect_Liability_4_12_3.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\14_Circular_06_Amend_Defect_Liability_4_12_3.pdf",
+    "pageCount": 1,
+    "title": "Circular-06: Amendment to Defect Liability Window (Clause 4.12.3)",
+    "doc_type": "circular",
+    "issue_date": "2025-08-01",
+    "effective_date": "2025-08-15",
+    "package_scope": "all",
+    "amends_doc_title": "Contract Conditions - FIDIC NH44",
+    "amends_clause": "4.12.3",
+    "amendment_summary": "Shortens critical surface defect rectification window from 14 days to 7 calendar days."
+  },
+  {
+    "filename": "15_MoM_01_PKG1_Kickoff_and_Utilities.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\15_MoM_01_PKG1_Kickoff_and_Utilities.pdf",
+    "pageCount": 1,
+    "title": "MoM-01 (PKG-1): Kickoff & Utility Shifting Decisions",
+    "doc_type": "mom",
+    "issue_date": "2025-02-20",
+    "effective_date": "2025-02-20",
+    "package_scope": "PKG-1"
+  },
+  {
+    "filename": "16_MoM_02_PKG2_ROB_and_Quarry_Approval.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\16_MoM_02_PKG2_ROB_and_Quarry_Approval.pdf",
+    "pageCount": 1,
+    "title": "MoM-02 (PKG-2): ROB Girder Launch & Quarry Approval",
+    "doc_type": "mom",
+    "issue_date": "2025-03-15",
+    "effective_date": "2025-03-15",
+    "package_scope": "PKG-2"
+  },
+  {
+    "filename": "17_MoM_03_PKG3_Forest_Clearance_and_Drainage.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\17_MoM_03_PKG3_Forest_Clearance_and_Drainage.pdf",
+    "pageCount": 1,
+    "title": "MoM-03 (PKG-3): Forest NOC & Box Culvert Widening",
+    "doc_type": "mom",
+    "issue_date": "2025-04-10",
+    "effective_date": "2025-04-10",
+    "package_scope": "PKG-3"
+  },
+  {
+    "filename": "18_MoM_04_PKG1_Monthly_Review_May.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\18_MoM_04_PKG1_Monthly_Review_May.pdf",
+    "pageCount": 1,
+    "title": "MoM-04 (PKG-1): May Monthly Progress Review",
+    "doc_type": "mom",
+    "issue_date": "2025-05-18",
+    "effective_date": "2025-05-18",
+    "package_scope": "PKG-1"
+  },
+  {
+    "filename": "19_MoM_05_PKG2_Monthly_Review_June.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\19_MoM_05_PKG2_Monthly_Review_June.pdf",
+    "pageCount": 1,
+    "title": "MoM-05 (PKG-2): June Monthly Progress Review",
+    "doc_type": "mom",
+    "issue_date": "2025-06-20",
+    "effective_date": "2025-06-20",
+    "package_scope": "PKG-2"
+  },
+  {
+    "filename": "20_MoM_06_All_Packages_Quality_Audit_A.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\20_MoM_06_All_Packages_Quality_Audit_A.pdf",
+    "pageCount": 1,
+    "title": "MoM-06 (All): Quality Audit — Hot-Mix DBM Haul Limit",
+    "doc_type": "mom",
+    "issue_date": "2025-05-05",
+    "effective_date": "2025-05-05",
+    "package_scope": "all"
+  },
+  {
+    "filename": "21_MoM_07_All_Packages_Monsoon_Preparedness_B.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\21_MoM_07_All_Packages_Monsoon_Preparedness_B.pdf",
+    "pageCount": 1,
+    "title": "MoM-07 (All): Monsoon Review — Hot-Mix DBM Haul Limit",
+    "doc_type": "mom",
+    "issue_date": "2025-06-12",
+    "effective_date": "2025-06-12",
+    "package_scope": "all"
+  },
+  {
+    "filename": "22_MoM_08_PKG1_PKG2_Joint_Toll_Plaza_Review.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\22_MoM_08_PKG1_PKG2_Joint_Toll_Plaza_Review.pdf",
+    "pageCount": 1,
+    "title": "MoM-08 (PKG-1 & PKG-2): Joint Toll Plaza & Interface Review",
+    "doc_type": "mom",
+    "issue_date": "2025-07-22",
+    "effective_date": "2025-07-22",
+    "package_scope": "PKG-1,PKG-2"
+  },
+  {
+    "filename": "23_Scanned_Field_Inspection_Memo_PKG1.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\23_Scanned_Field_Inspection_Memo_PKG1.pdf",
+    "pageCount": 1,
+    "title": "Scanned Field Memo - Ch 14+600 (PKG-1)",
+    "doc_type": "mom",
+    "issue_date": "2025-08-20",
+    "effective_date": "2025-08-20",
+    "package_scope": "PKG-1"
+  },
+  {
+    "filename": "24_Scanned_Lab_Calibration_Certificate_All.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\24_Scanned_Lab_Calibration_Certificate_All.pdf",
+    "pageCount": 1,
+    "title": "Scanned Lab Calibration Certificate NABL-2025-8841",
+    "doc_type": "quality_manual",
+    "issue_date": "2025-09-01",
+    "effective_date": "2025-09-01",
+    "package_scope": "all"
+  },
+  {
+    "filename": "25_Geotechnical_and_Pavement_Design_Report.pdf",
+    "fullPath": "d:\\Rodic\\backend\\data\\sample_pdfs\\25_Geotechnical_and_Pavement_Design_Report.pdf",
+    "pageCount": 18,
+    "title": "Geotechnical & Pavement Design Report",
+    "doc_type": "other",
+    "issue_date": "2025-02-18",
+    "effective_date": "2025-02-18",
+    "package_scope": "all"
+  }
+]

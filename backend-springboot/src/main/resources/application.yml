@@ -1,0 +1,20 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: rodic-project-doc-assistant
+  datasource:
+    url: jdbc:sqlite:${APP_DB_PATH:../data/app.db}
+    driver-class-name: org.sqlite.JDBC
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 55MB
+
+rodic:
+  rag-service-url: ${RAG_SERVICE_URL:http://localhost:8000}
+  upload-dir: ${UPLOAD_DIR:../data/uploads}
+  sample-pdf-dir: ${SAMPLE_PDF_DIR:../data/sample_pdfs}
+  auth-secret: ${AUTH_SECRET:rodic-nh44-demo-secret-change-in-prod}
+  auto-seed: ${AUTO_SEED:true}
