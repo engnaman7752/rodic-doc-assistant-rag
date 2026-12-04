@@ -2,6 +2,10 @@
 
 A grounded, amendment-aware, package-secured **Retrieval-Augmented Generation (RAG)** assistant for highway & road engineering projects (Rodic Assignment 3), built with a **React** frontend, **Java 21 Spring Boot** API gateway, and **Python FastAPI + LangGraph + LangChain** RAG engine.
 
+### Live Deployment
+- **Frontend (Vercel)**: https://rodic-doc-assistant-rag.vercel.app/
+- **Backend API (Render)**: https://rodic-doc-assistant-rag.onrender.com/ (Health: `https://rodic-doc-assistant-rag.onrender.com/api/health`)
+
 Every answer cites `[Document Title, p. PageNumber]` strictly from retrieved passages, opens the exact PDF page with the cited passage highlighted, enforces package-level access control inside the retrieval SQL query itself, resolves the latest effective circular amendment, and implements **all 4 Variants (A, B, C, and D)**.
 
 ---
