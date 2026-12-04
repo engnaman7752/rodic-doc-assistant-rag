@@ -3,6 +3,7 @@ import {
   Upload, RefreshCw, Replace, Trash2, FileText, BarChart3,
   MessageSquareWarning, Search, ShieldAlert, Play, Plus
 } from 'lucide-react';
+import { apiUrl } from '../api.js';
 
 export default function AdminPanel({ user, token, onSwitchToAdmin, onOpenPdf }) {
   const [docs, setDocs] = useState([]);
@@ -28,7 +29,7 @@ export default function AdminPanel({ user, token, onSwitchToAdmin, onOpenPdf }) 
   const [file, setFile] = useState(null);
 
   const fetchDocs = async () => {
-    const res = await fetch('/api/documents', {
+    const res = await fetch(apiUrl('/api/documents'), {
       headers: { Authorization: `Bearer ${token}` }
     });
     if (res.ok) {
@@ -42,7 +43,7 @@ export default function AdminPanel({ user, token, onSwitchToAdmin, onOpenPdf }) 
       setAnalytics(null);
       return;
     }
-    const res = await fetch('/api/admin/analytics', {
+    const res = await fetch(apiUrl('/api/admin/analytics'), {
       headers: { Authorization: `Bearer ${token}` }
     });
     if (res.ok) {
@@ -73,7 +74,7 @@ export default function AdminPanel({ user, token, onSwitchToAdmin, onOpenPdf }) 
       fd.append('file', file);
       Object.entries(form).forEach(([k, v]) => fd.append(k, v));
 
-      const res = await fetch('/api/documents', {
+      const res = await fetch(apiUrl('/api/documents'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
         body: fd
@@ -98,7 +99,7 @@ export default function AdminPanel({ user, token, onSwitchToAdmin, onOpenPdf }) 
     try {
       const fd = new FormData();
       fd.append('file', replacementFile);
-      const res = await fetch(`/api/documents/${docId}/replace`, {
+      const res = await fetch(apiUrl(`/api/documents/${docId}/replace`), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
         body: fd
@@ -110,7 +111,7 @@ export default function AdminPanel({ user, token, onSwitchToAdmin, onOpenPdf }) 
   };
 
   const handleDelete = async (docId) => {
-    const res = await fetch(`/api/documents/${docId}`, {
+    const res = await fetch(apiUrl(`/api/documents/${docId}`), {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` }
     });
@@ -120,7 +121,7 @@ export default function AdminPanel({ user, token, onSwitchToAdmin, onOpenPdf }) 
   const handleRunEval = async () => {
     setRunningEval(true);
     try {
-      const res = await fetch('/api/admin/eval', {
+      const res = await fetch(apiUrl('/api/admin/eval'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
       });

@@ -42,6 +42,18 @@ On first boot, `backend-springboot` automatically registers the **25 sample road
    ```
    Open **http://localhost:5173** (proxies `/api/*` to Spring Boot on `:8085`).
 
+### Option C — Deploy Backend on Render + Frontend on Vercel
+
+1. **Deploy Combined Backend on Render (Spring Boot + Python LangGraph + Tesseract OCR)**:
+   - In Render Dashboard: **New + → Blueprint** (or **New Web Service → Docker**) and connect this GitHub repo (`render.yaml` + `Dockerfile.render`).
+   - Add environment variables: `LLM_PROVIDER=groq`, `GROQ_API_KEY=<your-key>`, `GROQ_MODEL=llama-3.3-70b-versatile`.
+   - Wait for deploy and copy your Render URL (e.g. `https://rodic-doc-assistant-api.onrender.com`). Test `https://rodic-doc-assistant-api.onrender.com/api/health`.
+2. **Deploy React Frontend on Vercel**:
+   - In Vercel Dashboard: **Add New Project** → import this GitHub repo.
+   - Set **Root Directory** to `frontend`, Framework **Vite**, Build Command `npm run build`, Output Directory `dist`.
+   - Add Environment Variable: `VITE_API_BASE_URL=https://rodic-doc-assistant-api.onrender.com` (no trailing slash).
+   - Deploy — Vercel handles SPA routes via `frontend/vercel.json`, and browser SSE streams & PDF uploads connect directly to Render.
+
 ---
 
 ## 2. Pluggable LLM & API Key Configuration

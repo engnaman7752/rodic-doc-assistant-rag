@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { MessageSquare, FolderKanban, ShieldCheck, Calendar, HelpCircle } from 'lucide-react';
+import { apiUrl } from './api.js';
 import ChatPanel from './components/ChatPanel.jsx';
 import AdminPanel from './components/AdminPanel.jsx';
 import PdfViewerModal from './components/PdfViewerModal.jsx';
@@ -14,7 +15,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   const loginAs = async (username) => {
-    const res = await fetch('/api/auth/login', {
+    const res = await fetch(apiUrl('/api/auth/login'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username })
@@ -28,7 +29,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetch('/api/auth/users')
+    fetch(apiUrl('/api/auth/users'))
       .then((r) => r.json())
       .then(async (data) => {
         const list = data.users || [];

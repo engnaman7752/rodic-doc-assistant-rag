@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Send, ThumbsUp, ThumbsDown, FileText, RotateCcw, AlertTriangle, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react';
+import { apiUrl } from '../api.js';
 
 const SAMPLE_PROMPTS = [
   { tag: 'Amendment', label: 'RFI Notice (DBM & BC)', text: 'What is the RFI advance notice period for DBM and BC layers?' },
@@ -172,7 +173,7 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
     setStreaming(true);
 
     try {
-      const res = await fetch('/api/chat/stream', {
+      const res = await fetch(apiUrl('/api/chat/stream'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -254,7 +255,7 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
 
   const submitFeedback = async (msgId, rating, comment = '') => {
     try {
-      const res = await fetch('/api/chat/feedback', {
+      const res = await fetch(apiUrl('/api/chat/feedback'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

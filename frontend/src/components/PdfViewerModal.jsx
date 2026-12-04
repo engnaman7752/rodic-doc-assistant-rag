@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut, FileText } from 'lucide-react';
+import { apiUrl } from '../api.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -22,7 +23,7 @@ export default function PdfViewerModal({ citation, token, onClose }) {
     setError('');
     let cancelled = false;
 
-    const url = `/api/documents/${citation.documentId}/pdf?token=${encodeURIComponent(token)}`;
+    const url = apiUrl(`/api/documents/${citation.documentId}/pdf?token=${encodeURIComponent(token)}`);
     const task = pdfjsLib.getDocument({ url });
     task.promise
       .then((doc) => {
