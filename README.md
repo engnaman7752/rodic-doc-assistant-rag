@@ -17,6 +17,31 @@ Then open **http://localhost:3001** in your browser.
 
 On first boot, `backend-springboot` automatically registers the **25 sample road-project PDFs** (172 pages, tables, 6 circulars, 8 MoMs, and 2 scanned image-only pages) from `data/sample_pdfs/` and indexes them through `rag-python` (PyMuPDF + pdfplumber + Tesseract OCR).
 
+### Option B — Local Windows Dev (IntelliJ IDEA + VS Code + Python `.venv`)
+
+1. **Prerequisites (once)**:
+   ```powershell
+   winget install Python.Python.3.12
+   winget install UB-Mannheim.TesseractOCR
+   ```
+2. **Terminal 1 (VS Code) — Python LangGraph RAG (`.venv` on `:8000`)**:
+   ```powershell
+   cd d:\Rodic\rag-python
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   uvicorn app.api.main:app --reload --port 8000
+   ```
+3. **IntelliJ IDEA — Java 21 Spring Boot (`:8080`)**:
+   - Open `d:\Rodic\backend-springboot` as a Maven project in IntelliJ IDEA (uses JDK 21 + IntelliJ's built-in Maven) and run `RodicRagApplication`.
+4. **Terminal 2 (VS Code) — React Frontend (`:5173`)**:
+   ```powershell
+   cd d:\Rodic\frontend
+   npm install
+   npm run dev
+   ```
+   Open **http://localhost:5173**.
+
 ---
 
 ## 2. Pluggable LLM & API Key Configuration

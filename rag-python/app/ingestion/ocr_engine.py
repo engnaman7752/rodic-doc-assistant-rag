@@ -1,7 +1,18 @@
 import io
+import os
+import shutil
 import fitz  # PyMuPDF
 import pytesseract
 from PIL import Image
+
+if not shutil.which("tesseract"):
+    for candidate in (
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+        r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+    ):
+        if os.path.exists(candidate):
+            pytesseract.pytesseract.tesseract_cmd = candidate
+            break
 
 
 def run_ocr_on_page(fitz_page: fitz.Page) -> dict:
