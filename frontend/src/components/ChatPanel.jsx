@@ -199,11 +199,12 @@ export default function ChatPanel({ user, token, asOnDate, onOpenCitation }) {
         const lines = buffer.split('\n');
         buffer = lines.pop() || '';
 
-        for (const line of lines) {
-          if (line.startsWith('event: ')) {
-            currentEvent = line.slice(7).trim();
-          } else if (line.startsWith('data: ')) {
-            const payload = JSON.parse(line.slice(6));
+        for (const rawLine of lines) {
+          const line = rawLine.replace(/\r$/, '');
+          if (line.startsWith('event:')) {
+            currentEvent = line.slice(6).trim();
+          } else if (line.startsWith('data:')) {
+            const payload = JSON.parse(line.slice(5).trim());
             if (currentEvent === 'delta') {
               setMessages((prev) =>
                 prev.map((m) => (m.id === tempAssistantId ? { ...m, content: m.content + payload.text } : m))
